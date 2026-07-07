@@ -146,6 +146,7 @@ class Settings_Page {
 							<input type="password" id="msh_token" name="<?php echo esc_attr( Settings::OPTION_KEY ); ?>[token]" class="regular-text" autocomplete="off" placeholder="<?php esc_attr_e( 'Dejar en blanco para mantener el token actual', 'movie-sync-headless' ); ?>" />
 							<button type="button" class="button" id="msh-verify-connection"><?php esc_html_e( 'Verificar conexión', 'movie-sync-headless' ); ?></button>
 							<span id="msh-verify-result"></span>
+							<?php $this->render_token_status(); ?>
 						</td>
 					</tr>
 					<tr>
@@ -198,5 +199,35 @@ class Settings_Page {
 			</form>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Masked confirmation of what's actually persisted+decryptable, right
+	 * under the (always-blank) token field — so a save/decrypt failure is
+	 * visible without needing "Verificar conexión" or DB access.
+	 */
+	private function render_token_status(): void {
+		$status = Settings::get_token_status();
+
+		if ( $status['decrypt_failed'] ) {
+			printf(
+				'<p class="description" style="color:#d63638;">%s</p>',
+				esc_html__( '⚠ Hay un valor guardado pero no se pudo desencriptar (posible cambio de claves de WordPress) — reintroducí el token.', 'movie-sync-headless' )
+			);
+
+			return;
+		}
+
+		if ( ! $status['saved'] ) {
+			printf( '<p class="description">%s</p>', esc_html__( 'Sin token guardado todavía.', 'movie-sync-headless' ) );
+
+			return;
+		}
+
+		printf(
+			/* translators: %s: masked token preview, e.g. "eyJhbG…8o (239 caracteres)". */
+			'<p class="description">' . esc_html__( 'Token guardado: %s', 'movie-sync-headless' ) . '</p>',
+			esc_html( $status['preview'] )
+		);
 	}
 }

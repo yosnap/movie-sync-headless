@@ -29,6 +29,35 @@ class Settings {
 		return '' === $encrypted ? '' : self::decrypt( $encrypted );
 	}
 
+	/**
+	 * Masked, safe-to-display summary of the currently stored token —
+	 * confirms a save actually persisted and decrypt() actually works,
+	 * without ever exposing the secret itself (only its length + edges).
+	 */
+	public static function get_token_status(): array {
+		$has_encrypted_value = '' !== self::get_option( 'token_encrypted', '' );
+		$token                = self::get_token();
+
+		if ( '' === $token ) {
+			return array(
+				'saved'          => false,
+				'decrypt_failed' => $has_encrypted_value, // encrypted value exists but decrypted to empty.
+				'preview'        => '',
+			);
+		}
+
+		$length  = strlen( $token );
+		$preview = $length > 10
+			? substr( $token, 0, 6 ) . '…' . substr( $token, -4 ) . " ({$length} caracteres)"
+			: str_repeat( '•', $length ) . " ({$length} caracteres)";
+
+		return array(
+			'saved'          => true,
+			'decrypt_failed' => false,
+			'preview'        => $preview,
+		);
+	}
+
 	public static function get_source_mode(): string {
 		$mode = self::get_option( 'source_mode', 'popular' );
 
