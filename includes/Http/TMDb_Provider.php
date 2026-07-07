@@ -22,6 +22,18 @@ class TMDb_Provider extends Abstract_Provider {
 	private const GENRE_MAP_CACHE    = 'msh_tmdb_genre_map';
 	private const GENRE_MAP_TTL      = WEEK_IN_SECONDS;
 
+	private ?string $token_override = null;
+
+	/**
+	 * Lets "Verificar conexión" test the token currently typed in the
+	 * Settings field, not the one already saved — the saved token can be
+	 * empty/stale if the user hasn't clicked "Guardar cambios" yet, which
+	 * always fails with a 401 that has nothing to do with the token itself.
+	 */
+	public function set_token_override( string $token ): void {
+		$this->token_override = $token;
+	}
+
 	public function get_source_name(): string {
 		return 'tmdb';
 	}
@@ -131,7 +143,7 @@ class TMDb_Provider extends Abstract_Provider {
 
 	private function auth_headers(): array {
 		return array(
-			'Authorization' => 'Bearer ' . Settings::get_token(),
+			'Authorization' => 'Bearer ' . ( $this->token_override ?? Settings::get_token() ),
 			'Accept'        => 'application/json',
 		);
 	}
