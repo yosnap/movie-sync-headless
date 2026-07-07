@@ -1,0 +1,73 @@
+<?php
+/**
+ * Shared HTTP request plumbing for any Provider_Interface implementation:
+ * wp_remote_get wrapper, 429 backoff, and WP_Error normalization. Stateless
+ * per request — only the /configuration transient persists.
+ *
+ * @package MovieSyncHeadless
+ */
+
+namespace MovieSyncHeadless\Http;
+
+defined( 'ABSPATH' ) || exit;
+
+abstract class Abstract_Provider implements Provider_Interface {
+
+	private const MAX_RETRIES  = 3;
+	private const BASE_DELAY_S = 1;
+	private const TIMEOUT_S    = 15;
+
+	/**
+	 * @param string $url
+	 * @param array  $headers
+	 * @return array|\WP_Error Decoded JSON body as associative array.
+	 */
+	protected function request( string $url, array $headers = array() ) {
+		$attempt = 0;
+
+		do {
+			$response = wp_remote_get(
+				$url,
+				array(
+					'timeout' => self::TIMEOUT_S,
+					'headers' => $headers,
+				)
+			);
+
+			if ( is_wp_error( $response ) ) {
+				return $response;
+			}
+
+			$code = wp_remote_retrieve_response_code( $response );
+
+			if ( 429 === (int) $code && $attempt < self::MAX_RETRIES ) {
+				++$attempt;
+				sleep( self::BASE_DELAY_S * ( 2 ** $attempt ) );
+				continue;
+			}
+
+			if ( $code < 200 || $code >= 300 ) {
+				return new \WP_Error(
+					'msh_http_error',
+					sprintf(
+						/* translators: %d: HTTP status code. */
+						__( 'La API del proveedor respondió con el código %d.', 'movie-sync-headless' ),
+						$code
+					),
+					array( 'status' => $code )
+				);
+			}
+
+			$body    = wp_remote_retrieve_body( $response );
+			$decoded = json_decode( $body, true );
+
+			if ( JSON_ERROR_NONE !== json_last_error() ) {
+				return new \WP_Error( 'msh_invalid_json', __( 'Respuesta del proveedor no es JSON válido.', 'movie-sync-headless' ) );
+			}
+
+			return $decoded;
+		} while ( $attempt <= self::MAX_RETRIES );
+
+		return new \WP_Error( 'msh_rate_limited', __( 'Límite de tasa del proveedor excedido tras varios reintentos.', 'movie-sync-headless' ) );
+	}
+}
