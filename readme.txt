@@ -4,7 +4,7 @@ Tags: tmdb, imdb, movies, headless, rest-api
 Requires at least: 6.0
 Tested up to: 6.6
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.7.4
 License: Free para uso no comercial
 
 Sincroniza un catálogo de películas desde TMDb (o IMDb) hacia CPTs propios y lo expone vía una REST API headless.
@@ -55,7 +55,27 @@ junto con la configuración.
 
 == Changelog ==
 
-= 0.1.0 =
+Nota: a partir de 0.7.4 el número de versión del plugin (este header, `Stable tag`, y el tag git)
+es uno solo — se dejó de usar un "versión de release" fija separada del semver interno de fase.
+
+= 0.7.4 =
+* Unifica el número de versión: el header del plugin y `readme.txt` ahora reflejan la versión real
+  del código (antes quedaban fijos en 0.1.0 pese a los fixes 0.7.1-0.7.3, generando confusión).
+
+= 0.7.3 =
+* Fix: `autoload=no` del token TMDb no se aplicaba en el primer guardado de Ajustes.
+
+= 0.7.2 =
+* Fix: "Verificar conexión" probaba el token ya guardado en vez del tipeado en el campo (causaba
+  401 falsos con tokens válidos si no se guardaba el formulario antes de verificar).
+* Los errores de conexión ahora muestran el mensaje real de TMDb, no solo el código HTTP.
+
+= 0.7.1 =
+* Fix (code review): TypeError fatal en `/movie/{id}` inexistente (debía devolver 404).
+* Fix: race condition en el lock de sincronización; botón Cancelar no liberaba el lock en servidor.
+* Fix: entidades HTML corrompían el payload JSON de texto plano.
+
+= 0.1.0 - 0.7.0 =
 * Versión inicial: capa HTTP agnóstica (TMDb), CPTs de Películas/Reseñas, motor de sincronización
   (AJAX batch + WP-Cron), API REST movies-api/v1 con filtros y cache, documentación OpenAPI.
 
