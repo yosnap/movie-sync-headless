@@ -45,16 +45,17 @@ class Settings_Page {
 			)
 		);
 
-		// Persist with autoload=no on first write (validated decision).
-		add_action(
-			'update_option_' . Settings::OPTION_KEY,
-			static function () {
-				global $wpdb;
-				$wpdb->update( $wpdb->options, array( 'autoload' => 'no' ), array( 'option_name' => Settings::OPTION_KEY ) );
-			},
-			10,
-			0
-		);
+		// Persist with autoload=no (validated decision). update_option() only
+		// fires update_option_{option} on an existing option — the very first
+		// save goes through add_option() internally instead, which fires
+		// add_option_{option}, so both hooks are needed to cover both cases.
+		$force_no_autoload = static function () {
+			global $wpdb;
+			$wpdb->update( $wpdb->options, array( 'autoload' => 'no' ), array( 'option_name' => Settings::OPTION_KEY ) );
+		};
+
+		add_action( 'add_option_' . Settings::OPTION_KEY, $force_no_autoload, 10, 0 );
+		add_action( 'update_option_' . Settings::OPTION_KEY, $force_no_autoload, 10, 0 );
 	}
 
 	public function sanitize( array $input ): array {
