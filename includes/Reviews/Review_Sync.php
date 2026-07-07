@@ -17,6 +17,7 @@ use MovieSyncHeadless\Meta\Movie_Meta;
 use MovieSyncHeadless\PostTypes\Movie_CPT;
 use MovieSyncHeadless\Sync\Duplicate_Guard;
 use MovieSyncHeadless\Sync\Error_Log;
+use MovieSyncHeadless\Rest\Rest_Cache;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -57,6 +58,10 @@ class Review_Sync {
 
 		if ( $movie ) {
 			$this->sync_reviews_for_movie( $movie['post_id'], $movie['external_id'], $counts );
+		}
+
+		if ( class_exists( Rest_Cache::class ) ) {
+			Rest_Cache::bump_generation();
 		}
 
 		return array(
