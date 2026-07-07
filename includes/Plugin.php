@@ -8,6 +8,7 @@
 namespace MovieSyncHeadless;
 
 use MovieSyncHeadless\Admin\Settings_Page;
+use MovieSyncHeadless\Admin\Docs_Page;
 use MovieSyncHeadless\PostTypes\Movie_CPT;
 use MovieSyncHeadless\PostTypes\Review_CPT;
 use MovieSyncHeadless\Taxonomies\Genre_Taxonomy;
@@ -45,6 +46,10 @@ class Plugin {
 
 		if ( class_exists( Sync_Page::class ) ) {
 			( new Sync_Page() )->register();
+		}
+
+		if ( class_exists( Docs_Page::class ) ) {
+			( new Docs_Page() )->register();
 		}
 
 		if ( class_exists( Ajax_Handler::class ) ) {

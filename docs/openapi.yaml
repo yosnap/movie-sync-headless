@@ -1,0 +1,106 @@
+openapi: 3.1.0
+info:
+  title: Movie Sync Headless — movies-api/v1
+  description: >
+    REST API de solo lectura expuesta por el plugin movie-sync-headless.
+    Payload plano, sin ruido de WordPress, pensado para page builders
+    (Bricks/Elementor) o stacks desacoplados (Astro/React).
+  version: "0.1.0"
+  license:
+    name: Free para uso no comercial
+  contact:
+    name: sn4p.dev
+    url: https://sn4p.dev
+servers:
+  - url: /wp-json/movies-api/v1
+paths:
+  /all:
+    get:
+      summary: Lista paginada de películas
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: per_page
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 10 }
+        - name: genre
+          in: query
+          description: Slug de género
+          schema: { type: string }
+        - name: min_rating
+          in: query
+          schema: { type: number, minimum: 0, maximum: 10 }
+        - name: orderby
+          in: query
+          schema: { type: string, enum: [date, title, rating] }
+      responses:
+        "200":
+          description: Lista paginada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/Movie" }
+                  page: { type: integer }
+                  per_page: { type: integer }
+                  total: { type: integer }
+  /movie/{id}:
+    get:
+      summary: Obtiene una película por post ID o external_id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: embed_reviews
+          in: query
+          schema: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Película encontrada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Movie" }
+        "404":
+          description: Película no encontrada
+components:
+  schemas:
+    Movie:
+      type: object
+      properties:
+        id: { type: integer }
+        external_id: { type: string }
+        title: { type: string }
+        overview: { type: string }
+        release_date: { type: string, format: date }
+        rating: { type: number }
+        runtime: { type: integer }
+        director: { type: string }
+        cast:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              character: { type: string }
+        genres:
+          type: array
+          items: { type: string }
+        poster_url: { type: string, format: uri }
+        backdrop_url: { type: string, format: uri }
+        reviews:
+          type: array
+          items: { $ref: "#/components/schemas/Review" }
+    Review:
+      type: object
+      properties:
+        id: { type: integer }
+        author: { type: string }
+        content: { type: string }
+        rating: { type: number }
+        movie_id: { type: integer }
+        date: { type: string, format: date }
