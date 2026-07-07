@@ -16,6 +16,7 @@ use MovieSyncHeadless\Http\Provider_Factory;
 use MovieSyncHeadless\Meta\Movie_Meta;
 use MovieSyncHeadless\PostTypes\Movie_CPT;
 use MovieSyncHeadless\Taxonomies\Genre_Taxonomy;
+use MovieSyncHeadless\Rest\Rest_Cache;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -76,6 +77,8 @@ class Sync_Manager {
 			usleep( self::SLEEP_BETWEEN_US );
 		}
 
+		$this->invalidate_rest_cache();
+
 		return array(
 			'page'        => $page,
 			'total_pages' => $total_pages,
@@ -109,6 +112,8 @@ class Sync_Manager {
 			usleep( self::SLEEP_BETWEEN_US );
 		}
 
+		$this->invalidate_rest_cache();
+
 		return array(
 			'page'        => $page,
 			'total_pages' => $total_pages,
@@ -116,6 +121,12 @@ class Sync_Manager {
 			'updated'     => $counts['updated'],
 			'complete'    => $page >= $total_pages,
 		);
+	}
+
+	private function invalidate_rest_cache(): void {
+		if ( class_exists( Rest_Cache::class ) ) {
+			Rest_Cache::bump_generation();
+		}
 	}
 
 	private function upsert_movie( $provider, array $raw, array $genre_map, array &$counts ): void {
