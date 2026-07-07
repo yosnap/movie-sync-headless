@@ -15,11 +15,29 @@ defined( 'ABSPATH' ) || exit;
 
 class Ajax_Handler {
 
-	public const ACTION = 'msh_sync_batch';
-	public const NONCE  = 'msh_sync';
+	public const ACTION        = 'msh_sync_batch';
+	public const NONCE         = 'msh_sync';
+	public const CANCEL_ACTION = 'msh_sync_cancel';
 
 	public function register(): void {
 		add_action( 'wp_ajax_' . self::ACTION, array( $this, 'handle' ) );
+		add_action( 'wp_ajax_' . self::CANCEL_ACTION, array( $this, 'handle_cancel' ) );
+	}
+
+	/**
+	 * Releases the sync lock on user-initiated cancel. Without this, the
+	 * client stops polling but the server-side lock (up to LOCK_TTL) keeps
+	 * rejecting new sync attempts with no indication it's a cancel leftover.
+	 */
+	public function handle_cancel(): void {
+		check_ajax_referer( self::NONCE, 'nonce' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'No autorizado.', 'movie-sync-headless' ) ), 403 );
+		}
+
+		Sync_Manager::release_lock();
+		wp_send_json_success();
 	}
 
 	public function handle(): void {

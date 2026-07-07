@@ -66,7 +66,12 @@ class Rest_Controller {
 		);
 	}
 
-	public function get_all( \WP_REST_Request $request ): \WP_REST_Response {
+	/**
+	 * @return \WP_REST_Response|\WP_Error No return type hint: WP_REST_Server::dispatch()
+	 *   has no catch around the callback, so a strict \WP_REST_Response hint would fatal
+	 *   whenever this returns a bare WP_Error (see get_movie() 404 path).
+	 */
+	public function get_all( \WP_REST_Request $request ) {
 		$args = Query_Builder::from_request( $request );
 		$cache_key = Rest_Cache::key( '/all', $request->get_params() );
 		$cached    = Rest_Cache::get( $cache_key );
@@ -90,7 +95,10 @@ class Rest_Controller {
 		return rest_ensure_response( $body );
 	}
 
-	public function get_movie( \WP_REST_Request $request ): \WP_REST_Response {
+	/**
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function get_movie( \WP_REST_Request $request ) {
 		$id            = (string) $request->get_param( 'id' );
 		$embed_reviews = (bool) $request->get_param( 'embed_reviews' );
 

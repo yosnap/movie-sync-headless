@@ -200,21 +200,32 @@ class Sync_Manager {
 		return is_wp_error( $map ) ? array() : $map;
 	}
 
+	/**
+	 * Atomic mutex via add_option(): wp_options.option_name has a UNIQUE
+	 * index, so a genuine concurrent add_option() collision fails at the
+	 * DB layer for one of the two callers — unlike a transient's separate
+	 * get+set, which is a real TOCTOU race under concurrent requests.
+	 */
 	public static function acquire_lock(): bool {
-		if ( get_transient( self::LOCK_KEY ) ) {
+		$existing = get_option( self::LOCK_KEY, false );
+
+		if ( false !== $existing && ( time() - (int) $existing ) > self::LOCK_TTL ) {
+			delete_option( self::LOCK_KEY );
+			$existing = false;
+		}
+
+		if ( false !== $existing ) {
 			return false;
 		}
 
-		set_transient( self::LOCK_KEY, 1, self::LOCK_TTL );
-
-		return true;
+		return (bool) add_option( self::LOCK_KEY, time(), '', 'no' );
 	}
 
 	public static function touch_lock(): void {
-		set_transient( self::LOCK_KEY, 1, self::LOCK_TTL );
+		update_option( self::LOCK_KEY, time(), false );
 	}
 
 	public static function release_lock(): void {
-		delete_transient( self::LOCK_KEY );
+		delete_option( self::LOCK_KEY );
 	}
 }

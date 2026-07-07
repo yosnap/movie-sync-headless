@@ -51,10 +51,11 @@ class Sync_Page {
 		);
 
 		$data = array(
-			'ajaxUrl'    => admin_url( 'admin-ajax.php' ),
-			'nonce'      => wp_create_nonce( Ajax_Handler::NONCE ),
-			'syncAction' => Ajax_Handler::ACTION,
-			'sourceMode' => Settings::get_source_mode(),
+			'ajaxUrl'      => admin_url( 'admin-ajax.php' ),
+			'nonce'        => wp_create_nonce( Ajax_Handler::NONCE ),
+			'syncAction'   => Ajax_Handler::ACTION,
+			'cancelAction' => Ajax_Handler::CANCEL_ACTION,
+			'sourceMode'   => Settings::get_source_mode(),
 		);
 
 		// Reviews sync ships in Phase 04; guard so Phase 03 stays self-contained.
