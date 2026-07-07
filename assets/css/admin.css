@@ -1,0 +1,20 @@
+.msh-progress-wrap {
+	background: #e5e5e5;
+	border-radius: 4px;
+	height: 20px;
+	max-width: 480px;
+	overflow: hidden;
+	margin: 12px 0;
+}
+
+.msh-progress-bar {
+	background: #2271b1;
+	height: 100%;
+	width: 0%;
+	transition: width 0.2s ease;
+}
+
+#msh-error-list li {
+	font-size: 12px;
+	margin-bottom: 4px;
+}

@@ -43,6 +43,12 @@ interface Provider_Interface {
 	public function get_image_config();
 
 	/**
+	 * @return array<int,string>|\WP_Error Map of genre id => name. List endpoints
+	 *   (popular/top_rated) only return genre_ids, so callers resolve names via this map.
+	 */
+	public function get_genre_map();
+
+	/**
 	 * @return true|\WP_Error
 	 */
 	public function test_connection();

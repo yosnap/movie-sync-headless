@@ -19,6 +19,8 @@ class TMDb_Provider extends Abstract_Provider {
 	private const IMAGE_CONFIG_CACHE = 'msh_tmdb_image_config';
 	private const IMAGE_CONFIG_TTL   = WEEK_IN_SECONDS;
 	private const FALLBACK_IMAGE_URL = 'https://image.tmdb.org/t/p/';
+	private const GENRE_MAP_CACHE    = 'msh_tmdb_genre_map';
+	private const GENRE_MAP_TTL      = WEEK_IN_SECONDS;
 
 	public function get_source_name(): string {
 		return 'tmdb';
@@ -86,6 +88,35 @@ class TMDb_Provider extends Abstract_Provider {
 		set_transient( self::IMAGE_CONFIG_CACHE, $response, self::IMAGE_CONFIG_TTL );
 
 		return $response;
+	}
+
+	public function get_genre_map() {
+		$cached = get_transient( self::GENRE_MAP_CACHE );
+
+		if ( false !== $cached ) {
+			return $cached;
+		}
+
+		$response = $this->request(
+			$this->build_url( '/genre/movie/list', array( 'language' => Settings::get_language() ) ),
+			$this->auth_headers()
+		);
+
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+
+		$map = array();
+
+		foreach ( (array) ( $response['genres'] ?? array() ) as $genre ) {
+			if ( isset( $genre['id'], $genre['name'] ) ) {
+				$map[ (int) $genre['id'] ] = (string) $genre['name'];
+			}
+		}
+
+		set_transient( self::GENRE_MAP_CACHE, $map, self::GENRE_MAP_TTL );
+
+		return $map;
 	}
 
 	public function test_connection() {
