@@ -4,6 +4,7 @@
 	document.addEventListener( 'DOMContentLoaded', function () {
 		var button = document.getElementById( 'msh-verify-connection' );
 		var result = document.getElementById( 'msh-verify-result' );
+		var tokenField = document.getElementById( 'msh_token' );
 
 		if ( ! button || typeof mshSettings === 'undefined' ) {
 			return;
@@ -16,6 +17,12 @@
 			var body = new URLSearchParams();
 			body.append( 'action', mshSettings.action );
 			body.append( 'nonce', mshSettings.nonce );
+
+			// Test whatever is currently typed, not the already-saved token —
+			// otherwise clicking Verify before Guardar cambios always fails.
+			if ( tokenField && tokenField.value ) {
+				body.append( 'token', tokenField.value );
+			}
 
 			fetch( mshSettings.ajaxUrl, {
 				method: 'POST',

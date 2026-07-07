@@ -111,7 +111,16 @@ class Settings_Page {
 			wp_send_json_error( array( 'message' => __( 'No autorizado.', 'movie-sync-headless' ) ), 403 );
 		}
 
-		$result = Provider_Factory::make()->test_connection();
+		$provider     = Provider_Factory::make();
+		$typed_token  = isset( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '';
+
+		// Test the value currently in the field, not the saved one — the user
+		// may not have clicked "Guardar cambios" yet, which would always 401.
+		if ( '' !== $typed_token && $provider instanceof \MovieSyncHeadless\Http\TMDb_Provider ) {
+			$provider->set_token_override( $typed_token );
+		}
+
+		$result = $provider->test_connection();
 
 		if ( is_wp_error( $result ) ) {
 			wp_send_json_error( array( 'message' => $result->get_error_message() ) );

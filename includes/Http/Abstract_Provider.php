@@ -47,12 +47,20 @@ abstract class Abstract_Provider implements Provider_Interface {
 			}
 
 			if ( $code < 200 || $code >= 300 ) {
+				$body_message = '';
+				$decoded_body = json_decode( wp_remote_retrieve_body( $response ), true );
+
+				if ( is_array( $decoded_body ) && ! empty( $decoded_body['status_message'] ) ) {
+					$body_message = ' ' . sanitize_text_field( $decoded_body['status_message'] );
+				}
+
 				return new \WP_Error(
 					'msh_http_error',
 					sprintf(
-						/* translators: %d: HTTP status code. */
-						__( 'La API del proveedor respondió con el código %d.', 'movie-sync-headless' ),
-						$code
+						/* translators: 1: HTTP status code, 2: provider error detail (may be empty). */
+						__( 'La API del proveedor respondió con el código %1$d.%2$s', 'movie-sync-headless' ),
+						$code,
+						$body_message
 					),
 					array( 'status' => $code )
 				);
