@@ -4,7 +4,7 @@ Tags: tmdb, imdb, movies, headless, rest-api
 Requires at least: 6.0
 Tested up to: 6.6
 Requires PHP: 7.4
-Stable tag: 0.7.4
+Stable tag: 0.7.5
 License: Free para uso no comercial
 
 Sincroniza un catálogo de películas desde TMDb (o IMDb) hacia CPTs propios y lo expone vía una REST API headless.
@@ -54,6 +54,12 @@ un catálogo headless). Activa "Purgar datos al desinstalar" en Ajustes si prefi
 junto con la configuración.
 
 == Changelog ==
+
+= 0.7.5 =
+* Indicador de estado del token TMDb en Ajustes (ofuscado, sin exponer el valor real) — confirma
+  si se guardó/desencriptó correctamente sin necesitar "Verificar conexión".
+* Fail-fast: si no hay token resuelto (guardado o desencriptado), corta antes de llamar a TMDb con
+  un mensaje claro, en vez de que TMDb devuelva "Invalid API key" por un Bearer vacío.
 
 Nota: a partir de 0.7.4 el número de versión del plugin (este header, `Stable tag`, y el tag git)
 es uno solo — se dejó de usar un "versión de release" fija separada del semver interno de fase.

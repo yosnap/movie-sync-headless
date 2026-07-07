@@ -23,6 +23,13 @@ abstract class Abstract_Provider implements Provider_Interface {
 	 * @return array|\WP_Error Decoded JSON body as associative array.
 	 */
 	protected function request( string $url, array $headers = array() ) {
+		if ( 'Bearer ' === ( $headers['Authorization'] ?? '' ) ) {
+			return new \WP_Error(
+				'msh_missing_token',
+				__( 'No hay token de TMDb guardado (o no se pudo desencriptar). Guardá el token en Ajustes antes de sincronizar.', 'movie-sync-headless' )
+			);
+		}
+
 		$attempt = 0;
 
 		do {
