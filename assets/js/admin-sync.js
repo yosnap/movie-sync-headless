@@ -112,6 +112,17 @@
 				cancelled = true;
 				finish();
 				status.textContent += ' — cancelado por el usuario.';
+
+				var body = new URLSearchParams();
+				body.append( 'action', mshSync.cancelAction );
+				body.append( 'nonce', mshSync.nonce );
+
+				fetch( mshSync.ajaxUrl, {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+					body: body.toString(),
+				} );
 			} );
 		}
 	} );

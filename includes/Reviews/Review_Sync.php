@@ -15,6 +15,7 @@ namespace MovieSyncHeadless\Reviews;
 use MovieSyncHeadless\Http\Provider_Factory;
 use MovieSyncHeadless\Meta\Movie_Meta;
 use MovieSyncHeadless\PostTypes\Movie_CPT;
+use MovieSyncHeadless\PostTypes\Review_CPT;
 use MovieSyncHeadless\Sync\Duplicate_Guard;
 use MovieSyncHeadless\Sync\Error_Log;
 use MovieSyncHeadless\Rest\Rest_Cache;
@@ -106,7 +107,7 @@ class Review_Sync {
 		$mapped      = $this->mapper->map( $raw, $movie_post_id, $source );
 		$external_id = $mapped['meta'][ Movie_Meta::REVIEW_META_EXTERNAL_ID ];
 
-		$existing_id = Duplicate_Guard::find( 'msh_review', $external_id, $source );
+		$existing_id = Duplicate_Guard::find( Review_CPT::POST_TYPE, $external_id, $source );
 
 		if ( $existing_id ) {
 			wp_update_post( array_merge( array( 'ID' => $existing_id ), $mapped['post'] ) );
